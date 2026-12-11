@@ -49,7 +49,8 @@ twitch_miner = TwitchChannelPointsMiner(
             events=[Events.STREAMER_ONLINE, Events.STREAMER_OFFLINE,
                     Events.JOIN_RAID, Events.CHAT_MENTION, Events.DROP_CLAIM,
                     Events.BONUS_CLAIM, Events.MOMENT_CLAIM, Events.DROP_STATUS,
-                    Events.GAIN_FOR_WATCH_STREAK, Events.GAIN_FOR_RAID,],                          # Only these events will be sent to the chat
+                    Events.GAIN_FOR_WATCH_STREAK, Events.WATCH_STREAK_RECOVERY,
+                    Events.GAIN_FOR_RAID,],                          # Only these events will be sent to the chat
             disable_notification=True,                                              # Revoke the notification (sound/vibration)
         ),
         # discord=Discord(
@@ -84,6 +85,7 @@ twitch_miner = TwitchChannelPointsMiner(
         claim_drops=True,                       # We can't filter rewards base on stream. Set to False for skip viewing counter increase and you will never obtain a drop reward from this script. Issue #21
         claim_moments=True,                     # If set to True, https://help.twitch.tv/s/article/moments will be claimed when available
         watch_streak=True,                      # If a streamer go online change the priority of streamers array and catch the watch screak. Issue #11
+        weekly_rewards=True,                    # Watch Clips/VODs of offline streamers to progress Weekly Rewards. Missed Watch Streaks are recovered the same way (needs watch_streak=True)
         chat=ChatPresence.ONLINE,               # Join irc chat to increase watch-time [ALWAYS, NEVER, ONLINE, OFFLINE]
         bet=BetSettings(
             strategy=Strategy.SMART,            # Choose you strategy!

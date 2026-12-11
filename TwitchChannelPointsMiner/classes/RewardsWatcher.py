@@ -25,6 +25,7 @@ from secrets import token_hex
 
 import requests
 
+from TwitchChannelPointsMiner.classes.Settings import Events
 from TwitchChannelPointsMiner.constants import GQLOperations
 
 logger = logging.getLogger(__name__)
@@ -141,12 +142,12 @@ class RewardsWatcher(threading.Thread):
         if had_missed and not missed:
             logger.info(
                 f"Watch Streak recovered for {streamer}",
-                extra={"emoji": ":ambulance:"},
+                extra={"emoji": ":ambulance:", "event": Events.WATCH_STREAK_RECOVERY},
             )
         elif not had_missed and missed:
             logger.info(
                 f"Missed {len(missed)} stream(s) of the Watch Streak for {streamer}, trying to recover it",
-                extra={"emoji": ":red_question_mark:"},
+                extra={"emoji": ":red_question_mark:", "event": Events.WATCH_STREAK_RECOVERY},
             )
 
     def refresh_weekly_rewards(self, streamer):
@@ -358,9 +359,12 @@ class RewardsWatcher(threading.Thread):
             if not self.twitch.running:
                 return
             reason = "no suitable Clip or VOD" if clip is None and vod is None else "watching didn't help"
+            extra = {"emoji": ":hourglass:"}
+            if recovery:
+                extra["event"] = Events.WATCH_STREAK_RECOVERY
             logger.info(
                 f"Unable to {what} for {streamer}: {reason}. Retrying in {FAILURE_COOLDOWN // 60} minutes",
-                extra={"emoji": ":hourglass:"},
+                extra=extra,
             )
             self.cooldowns[streamer.channel_id] = time.time() + FAILURE_COOLDOWN
         except Exception:
