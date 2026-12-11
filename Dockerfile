@@ -8,6 +8,12 @@ COPY ./requirements.txt ./
 COPY ./run.py ./
 
 ENV CRYPTOGRAPHY_DONT_BUILD_RUST=1
+# glibc creates a malloc arena per thread, and the miner runs many threads (watch loop,
+# HLS playback, websockets, chat, rewards). Capping the arenas stops the slow memory
+# growth caused by fragmentation.
+ENV MALLOC_ARENA_MAX=2
+# Print logs right away instead of buffering them
+ENV PYTHONUNBUFFERED=1
 
 RUN pip install --upgrade pip
 
