@@ -21,8 +21,8 @@ twitch_miner = TwitchChannelPointsMiner(
     password=os.getenv("TWITCH_PASSWORD"),
     claim_drops_startup=True,                   # If you want to auto claim all drops from Twitch inventory on the startup
     priority=[                                  # Custom priority in this case for example:
+        Priority.STREAK,                        # - We want first of all to catch all watch streak from all streamers (needs only ~7 minutes per stream)
         Priority.DROPS,                         # - When we don't have anymore watch streak to catch, wait until all drops are collected over the streamers
-        Priority.STREAK,                        # - We want first of all to catch all watch streak from all streamers
         Priority.ORDER,                         # - When we have all of the drops claimed and no watch-streak available, use the order priority (POINTS_ASCENDING, POINTS_DESCENDING)
     ],
     enable_analytics=True,                     # Disables Analytics if False. Disabling it significantly reduces memory consumption

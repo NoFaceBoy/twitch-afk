@@ -6,6 +6,10 @@ from base64 import b64encode
 from TwitchChannelPointsMiner.classes.Settings import Settings
 from TwitchChannelPointsMiner.constants import DROP_ID
 
+# The watch loop sends a minute-watched event every ~20s per watched stream, a longer gap
+# means the stream was not being watched in the meantime.
+MAX_MINUTE_WATCHED_GAP = 120  # seconds
+
 logger = logging.getLogger(__name__)
 
 
@@ -104,8 +108,12 @@ class Stream(object):
         self.__minute_watched_timestamp = 0
 
     def update_minute_watched(self):
-        if self.__minute_watched_timestamp != 0:
-            self.minute_watched += round(
-                (time.time() - self.__minute_watched_timestamp) / 60, 5
-            )
-        self.__minute_watched_timestamp = time.time()
+        now = time.time()
+        elapsed = now - self.__minute_watched_timestamp
+        # Only count the time between two consecutive minute-watched events. If the stream
+        # wasn't watched in between (another streamer had the slot), the gap isn't watch time:
+        # counting it pushed minute_watched over the STREAK threshold without the Watch Streak
+        # being earned, so the streamer was never prioritised again and the streak was lost.
+        if self.__minute_watched_timestamp != 0 and elapsed <= MAX_MINUTE_WATCHED_GAP:
+            self.minute_watched += round(elapsed / 60, 5)
+        self.__minute_watched_timestamp = now
