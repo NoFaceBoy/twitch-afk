@@ -986,8 +986,16 @@ class Twitch(object):
             if inventory["dropCampaignsInProgress"] not in [None, {}]:
                 for campaign in inventory["dropCampaignsInProgress"]:
                     for drop_dict in campaign["timeBasedDrops"]:
-                        drop = Drop(drop_dict)
-                        drop.update(drop_dict["self"])
+                        # One malformed drop must not crash the miner at startup
+                        try:
+                            drop = Drop(drop_dict)
+                            drop.update(drop_dict["self"])
+                        except Exception:
+                            logger.warning(
+                                f"Skipping a drop with unexpected data: {drop_dict.get('name')}",
+                                exc_info=True,
+                            )
+                            continue
                         if (
                             drop.is_claimable is True
                             and self.drop_claims.can_claim(drop)

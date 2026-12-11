@@ -161,6 +161,9 @@ def internet_connection_available(host="8.8.8.8", port=53, timeout=3):
 
 
 def percentage(a, b):
+    # Some drops (e.g. event badges) require 0 minutes watched: they are complete
+    if not b:
+        return 100
     return 0 if a == 0 else int((a / b) * 100)
 
 
