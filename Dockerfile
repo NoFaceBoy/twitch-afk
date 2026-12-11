@@ -42,4 +42,13 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -qq -y --fix-missing --no-ins
   && rm -rf /usr/share/doc/*
 
 ADD ./TwitchChannelPointsMiner ./TwitchChannelPointsMiner
+
+# Run as an unprivileged user. The miner writes cookies/, streaks/, logs/ and analytics/
+# into the working directory, so that user owns it. A volume mounted on one of these
+# folders must be writable by uid 1000.
+RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin miner \
+  && mkdir -p cookies streaks logs analytics \
+  && chown -R miner:miner /usr/src/app
+USER miner
+
 ENTRYPOINT [ "python", "run.py" ]

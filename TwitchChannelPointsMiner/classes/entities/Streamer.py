@@ -222,12 +222,21 @@ class Streamer(object):
     def stream_up_elapsed(self):
         return self.stream_up == 0 or ((time.time() - self.stream_up) > 120)
 
-    def drops_condition(self):
+    def has_drops_campaigns(self):
+        """The channel takes part in at least one Drops campaign (claimed or not)."""
         return (
             self.settings.claim_drops is True
             and self.is_online is True
             # and self.stream.drops_tags is True
             and self.stream.campaigns_ids != []
+        )
+
+    def drops_condition(self):
+        """There are still unclaimed Drops to earn by watching this stream. Without the
+        campaigns check, Priority.DROPS kept both watch slots on channels whose Drops were
+        all claimed already, and the streamers that needed a Watch Streak never got one."""
+        return self.has_drops_campaigns() and any(
+            campaign.drops != [] for campaign in self.stream.campaigns
         )
 
     def viewer_has_points_multiplier(self):

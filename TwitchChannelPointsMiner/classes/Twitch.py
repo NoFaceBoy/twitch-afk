@@ -1039,7 +1039,7 @@ class Twitch(object):
 
                 # Check if user It's currently streaming the same game present in campaigns_details
                 for i in range(0, len(streamers)):
-                    if streamers[i].drops_condition() is True:
+                    if streamers[i].has_drops_campaigns() is True:
                         # yes! The streamer[i] have the drops_tags enabled and we It's currently stream a game with campaign active!
                         # With 'campaigns_ids' we are also sure that this streamer have the campaign active.
                         # yes! The streamer[index] have the drops_tags enabled and we It's currently stream a game with campaign active!
